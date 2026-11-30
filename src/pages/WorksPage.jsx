@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { CATEGORIES } from '../data/films';
 import { useProjects } from '../context/ProjectsContext';
 import ProjectCard from '../components/ProjectCard';
 import { Sparkles, Lock, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function WorksPage({ onSelectProject }) {
-  const { projects } = useProjects();
+  const { projects, siteContent } = useProjects();
+  const works = siteContent.works;
+  const categories = works.categories || [];
   const [activeCategory, setActiveCategory] = useState('all');
 
   const filteredProjects = activeCategory === 'all'
@@ -16,24 +17,23 @@ export default function WorksPage({ onSelectProject }) {
   return (
     <div className="pt-28 pb-24 bg-zinc-50/50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Page Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-800 uppercase tracking-widest mb-3">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-            Selected Works Catalog
+            {works.badge}
           </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-zinc-950 tracking-tight mb-4">
-            Commercials, Films & Visuals
+            {works.heading}
           </h1>
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
-            A comprehensive catalog of cinematic editing projects, high-impact commercial spots, music videos, narrative shorts, and documentary cinema.
+            {works.subtitle}
           </p>
         </div>
 
         {/* Category Filters Bar */}
         <div className="flex items-center justify-center gap-2 overflow-x-auto pb-4 mb-12 no-scrollbar">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const count = cat.id === 'all'
               ? projects.length
               : projects.filter((p) => p.category === cat.id).length;
@@ -44,17 +44,15 @@ export default function WorksPage({ onSelectProject }) {
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
-                  isActive
-                    ? 'bg-zinc-900 text-white shadow-sm'
-                    : 'bg-white text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 border border-zinc-200/90 shadow-subtle'
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${isActive
+                  ? 'bg-zinc-900 text-white shadow-sm'
+                  : 'bg-white text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 border border-zinc-200/90 shadow-subtle'
+                  }`}
               >
                 <span>{cat.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    isActive ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-100 text-zinc-500'
-                  }`}
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${isActive ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-100 text-zinc-500'
+                    }`}
                 >
                   {count}
                 </span>
@@ -97,10 +95,10 @@ export default function WorksPage({ onSelectProject }) {
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-zinc-950 mb-1">
-                Looking for unreleased brand campaigns or NDA master cuts?
+                {works.ndaTitle}
               </h3>
               <p className="text-xs sm:text-sm text-zinc-600">
-                Direct client review links, festival screeners, and private commercial rough cuts are available upon confidential request.
+                {works.ndaDescription}
               </p>
             </div>
           </div>
@@ -109,11 +107,10 @@ export default function WorksPage({ onSelectProject }) {
             to="/contact"
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs sm:text-sm font-bold shadow-md transition-all shrink-0"
           >
-            Request Private Reels
+            {works.ndaButtonText}
             <ArrowUpRight className="w-4 h-4 text-amber-400" />
           </Link>
         </div>
-
       </div>
     </div>
   );

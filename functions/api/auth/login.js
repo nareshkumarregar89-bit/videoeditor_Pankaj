@@ -1,16 +1,13 @@
 // Cloudflare Pages Serverless Function: /api/auth/login
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-};
+import {
+  AUTH_CORS_HEADERS,
+  createAdminSession,
+  isPasswordValid,
+  jsonResponse,
+} from '../../../lib/cfAuth.js';
 
 export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
+  return new Response(null, { status: 204, headers: AUTH_CORS_HEADERS });
 }
 
 export async function onRequestPost(context) {
@@ -20,48 +17,23 @@ export async function onRequestPost(context) {
     const body = await request.json();
     const password = body ? body.password : '';
 
-    const validPasswords = ['Pkr123', env.ADMIN_PASSWORD].filter(Boolean);
-
-    if (validPasswords.includes(password)) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          token: 'studio-admin-token-2026',
-          message: 'Authentication successful',
-        }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            ...CORS_HEADERS,
-          },
-        }
-      );
+    if (isPasswordValid(password, env)) {
+      const token = await createAdminSession(env);
+      return jsonResponse({
+        success: true,
+        token,
+        message: 'Authentication successful',
+      });
     }
 
-    return new Response(
-      JSON.stringify({
-        success: false,
-        message: 'Invalid admin password',
-      }),
+    return jsonResponse(
       {
-        status: 401,
-        headers: {
-          'Content-Type': 'application/json',
-          ...CORS_HEADERS,
-        },
-      }
+        success: false,
+        message: 'Invalid security passkey. Access denied.',
+      },
+      401
     );
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: 'Auth failed', details: err.message }),
-      {
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          ...CORS_HEADERS,
-        },
-      }
-    );
+    return jsonResponse({ error: 'Auth failed', details: err.message }, 500);
   }
 }

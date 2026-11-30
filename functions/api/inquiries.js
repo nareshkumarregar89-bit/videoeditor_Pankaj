@@ -1,10 +1,5 @@
 // Cloudflare Pages Serverless Function: /api/inquiries
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-};
+import { AUTH_CORS_HEADERS, jsonResponse, verifyAdminRequest } from '../../lib/cfAuth.js';
 
 const DEFAULT_INQUIRIES = [
   {
@@ -40,17 +35,18 @@ const DEFAULT_INQUIRIES = [
 ];
 
 export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
+  return new Response(null, { status: 204, headers: AUTH_CORS_HEADERS });
 }
 
-// GET /api/inquiries — Read all inquiries
+// GET /api/inquiries — Read all inquiries (Admin only)
 export async function onRequestGet(context) {
-  const { env } = context;
+  const { request, env } = context;
 
   try {
+    if (!(await verifyAdminRequest(request, env))) {
+      return jsonResponse({ error: 'Unauthorized: Admin authentication required' }, 401);
+    }
+
     let inquiries = DEFAULT_INQUIRIES;
 
     if (env.PORTFOLIO_DB) {
@@ -60,26 +56,13 @@ export async function onRequestGet(context) {
       }
     }
 
-    return new Response(JSON.stringify(inquiries), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse(inquiries, 200, { 'Cache-Control': 'no-cache' });
   } catch (err) {
-    return new Response(JSON.stringify(DEFAULT_INQUIRIES), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse({ error: 'Failed to load inquiries', details: err.message }, 500);
   }
 }
 
-// POST /api/inquiries — Submit inquiry from contact form
+// POST /api/inquiries — Submit inquiry from public Contact form
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -103,26 +86,8 @@ export async function onRequestPost(context) {
       await env.PORTFOLIO_DB.put('inquiries', JSON.stringify(list));
     }
 
-    return new Response(
-      JSON.stringify({ success: true, inquiry: newInquiry }),
-      {
-        status: 201,
-        headers: {
-          'Content-Type': 'application/json',
-          ...CORS_HEADERS,
-        },
-      }
-    );
+    return jsonResponse({ success: true, inquiry: newInquiry }, 201);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: 'Failed to record inquiry', details: err.message }),
-      {
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          ...CORS_HEADERS,
-        },
-      }
-    );
+    return jsonResponse({ error: 'Failed to record inquiry', details: err.message }, 500);
   }
 }

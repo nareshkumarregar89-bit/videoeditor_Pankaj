@@ -3,6 +3,7 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -11,10 +12,12 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Pkr123';
+const activeSessions = new Set();
 
 // Directories
 const DATA_FILE = path.join(__dirname, 'data', 'projects.json');
 const INQUIRIES_FILE = path.join(__dirname, 'data', 'inquiries.json');
+const SITE_CONTENT_FILE = path.join(__dirname, 'data', 'site-content.json');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 
 // Ensure uploads folder exists
@@ -107,12 +110,11 @@ function requireAdmin(req, res, next) {
     return res.status(401).json({ error: 'Unauthorized: Missing admin token' });
   }
 
-  // Token format: "Bearer studio-admin-token-2026"
-  const token = authHeader.replace('Bearer ', '').trim();
-  if (token === 'studio-admin-token-2026') {
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (token && activeSessions.has(token)) {
     return next();
   }
-  return res.status(403).json({ error: 'Forbidden: Invalid admin token' });
+  return res.status(401).json({ error: 'Unauthorized: Invalid or expired admin session' });
 }
 
 // =================== ROUTES =================== //
@@ -128,17 +130,30 @@ app.get('/api/projects', (req, res) => {
   res.json(projects);
 });
 
-// 2. Admin Login
+// 2. Admin Login / Verify / Logout
 app.post('/api/auth/login', (req, res) => {
-  const { password } = req.body;
-  if (password === ADMIN_PASSWORD || password === 'Pkr123') {
+  const { password } = req.body || {};
+  if (password && password === ADMIN_PASSWORD) {
+    const token = crypto.randomBytes(32).toString('hex');
+    activeSessions.add(token);
     return res.json({
       success: true,
-      token: 'studio-admin-token-2026',
+      token,
       message: 'Authentication successful',
     });
   }
   return res.status(401).json({ success: false, message: 'Invalid passkey. Access denied.' });
+});
+
+app.get('/api/auth/verify', requireAdmin, (req, res) => {
+  res.json({ authenticated: true });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (token) activeSessions.delete(token);
+  res.json({ success: true });
 });
 
 // 3. Add Project (Admin)
@@ -275,6 +290,40 @@ app.delete('/api/inquiries/:id', requireAdmin, (req, res) => {
   saveInquiries(inquiries);
   res.json({ success: true, message: 'Inquiry deleted' });
 });
+
+// =================== SITE CONTENT ROUTES =================== //
+
+function getSiteContent() {
+  try {
+    if (!fs.existsSync(SITE_CONTENT_FILE)) {
+      return null;
+    }
+    return JSON.parse(fs.readFileSync(SITE_CONTENT_FILE, 'utf-8'));
+  } catch (err) {
+    console.error('Error reading site-content.json:', err);
+    return null;
+  }
+}
+
+app.get('/api/site-content', (req, res) => {
+  res.json({ content: getSiteContent() });
+});
+
+function handleSaveSiteContent(req, res) {
+  const payload = req.body && req.body.content ? req.body.content : req.body;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return res.status(400).json({ error: 'Invalid site content payload' });
+  }
+  try {
+    fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(payload, null, 2), 'utf-8');
+    res.json({ success: true, content: payload });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save site content' });
+  }
+}
+
+app.put('/api/site-content', requireAdmin, handleSaveSiteContent);
+app.post('/api/site-content', requireAdmin, handleSaveSiteContent);
 
 // Start Server
 app.listen(PORT, () => {

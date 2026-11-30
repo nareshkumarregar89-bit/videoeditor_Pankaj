@@ -3,7 +3,7 @@ import { useProjects } from '../context/ProjectsContext';
 import { Lock, Eye, EyeOff, X, KeyRound, ShieldAlert } from 'lucide-react';
 
 export default function AdminLoginModal() {
-  const { adminModalOpen, setAdminModalOpen, login, DEFAULT_PASSWORD } = useProjects();
+  const { adminModalOpen, setAdminModalOpen, login } = useProjects();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');

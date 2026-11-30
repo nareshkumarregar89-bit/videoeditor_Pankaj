@@ -1,24 +1,20 @@
 // Cloudflare Pages Serverless Function: /api/inquiries/[id]
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-};
+import { AUTH_CORS_HEADERS, jsonResponse, verifyAdminRequest } from '../../../lib/cfAuth.js';
 
 export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
+  return new Response(null, { status: 204, headers: AUTH_CORS_HEADERS });
 }
 
-// PATCH /api/inquiries/:id — Toggle read/unread status
+// PATCH /api/inquiries/:id — Toggle read/unread status (Admin only)
 export async function onRequestPatch(context) {
-  const { params, env } = context;
+  const { request, params, env } = context;
   const { id } = params;
 
   try {
+    if (!(await verifyAdminRequest(request, env))) {
+      return jsonResponse({ error: 'Unauthorized' }, 401);
+    }
+
     if (env.PORTFOLIO_DB) {
       const stored = await env.PORTFOLIO_DB.get('inquiries');
       if (stored) {
@@ -30,30 +26,22 @@ export async function onRequestPatch(context) {
       }
     }
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse({ success: true });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse({ error: err.message }, 500);
   }
 }
 
-// DELETE /api/inquiries/:id
+// DELETE /api/inquiries/:id (Admin only)
 export async function onRequestDelete(context) {
-  const { params, env } = context;
+  const { request, params, env } = context;
   const { id } = params;
 
   try {
+    if (!(await verifyAdminRequest(request, env))) {
+      return jsonResponse({ error: 'Unauthorized' }, 401);
+    }
+
     if (env.PORTFOLIO_DB) {
       const stored = await env.PORTFOLIO_DB.get('inquiries');
       if (stored) {
@@ -63,20 +51,8 @@ export async function onRequestDelete(context) {
       }
     }
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse({ success: true });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        ...CORS_HEADERS,
-      },
-    });
+    return jsonResponse({ error: err.message }, 500);
   }
 }
