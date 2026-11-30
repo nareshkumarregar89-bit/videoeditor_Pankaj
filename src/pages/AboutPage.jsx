@@ -17,8 +17,8 @@ export default function AboutPage() {
       desc: 'Expertise in Kodak Vision3 5219 and 2383 print film emulation curves, halation, and gate weave.'
     },
     {
-      title: 'Hybrid Directing & Post Mindset',
-      desc: 'Directing on-set with the editorial timeline in mind, saving production hours and avoiding missing coverage.'
+      title: 'Full-Spectrum Editorial Discipline',
+      desc: 'Approaching every project with deep storytelling rhythm, saving production revisions and delivering tight, emotional cuts.'
     }
   ];
 
@@ -30,7 +30,7 @@ export default function AboutPage() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-800 uppercase tracking-widest mb-3">
             <Clapperboard className="w-3.5 h-3.5 text-amber-600" />
-            About the Director
+            About the Editor
           </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-zinc-950 tracking-tight mb-4">
             Vision, Rhythm & Precision

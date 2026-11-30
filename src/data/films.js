@@ -71,7 +71,7 @@ export const PROJECTS = [
     categoryLabel: 'Commercial / Fashion',
     client: 'Maison Noir Paris',
     year: '2025',
-    role: 'Film Editor & Motion Designer',
+    role: 'Cinematic Editor & Motion Designer',
     runtime: '01:15',
     aspect: '16:9 & 4:5 Vertical',
     thumbnail: '/assets/images/aura_haute_couture.jpg',

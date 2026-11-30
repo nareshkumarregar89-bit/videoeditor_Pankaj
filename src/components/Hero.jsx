@@ -21,7 +21,7 @@ export default function Hero({ onOpenShowreel, onSelectProject }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
-            <span className="text-zinc-800 font-medium">Cinematic Storyteller & Film Editor</span>
+            <span className="text-zinc-800 font-medium">Cinematic Video Editor</span>
             <span className="text-zinc-400">•</span>
             <span className="text-amber-700 font-semibold">Available Worldwide</span>
           </div>
@@ -36,7 +36,7 @@ export default function Hero({ onOpenShowreel, onSelectProject }) {
 
           {/* Subtitle */}
           <p className="text-lg md:text-xl text-zinc-600 font-normal leading-relaxed max-w-2xl mx-auto mb-8">
-            Hello, I'm <strong className="text-zinc-950 font-semibold">Pankaj Regar</strong>. I direct and edit high-impact commercial spots, narrative shorts, music videos, and cinematic brand stories with obsessive attention to rhythm, cut precision, and color science.
+            Hello, I'm <strong className="text-zinc-950 font-semibold">Pankaj Regar</strong>. I craft high-impact commercial spots, narrative shorts, music videos, and cinematic brand stories with obsessive attention to rhythm, cut precision, and color science.
           </p>
 
           {/* CTA Buttons */}
