@@ -14,10 +14,13 @@ export async function onRequest(context) {
   // Pass through to static files first
   const response = await context.next();
 
-  // If route is a client-side route (e.g. /works, /about, /admin), fallback to index.html
-  if (response.status === 404) {
+  // If route is a client-side route (e.g. /works, /about, /admin), serve root index.html without /index.html 308 redirect
+  if (
+    response.status === 404 &&
+    (context.request.method === 'GET' || context.request.method === 'HEAD')
+  ) {
     return context.env.ASSETS.fetch(
-      new Request(new URL('/index.html', context.request.url), context.request)
+      new Request(new URL('/', context.request.url), context.request)
     );
   }
 
