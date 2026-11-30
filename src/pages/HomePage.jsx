@@ -69,7 +69,7 @@ export default function HomePage({ onOpenShowreel, onSelectProject }) {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </span>
-                <span className="text-zinc-900 font-semibold">Film Director & Senior Video Editor</span>
+                <span className="text-zinc-900 font-semibold">Cinematic Video Editor & Colorist</span>
               </div>
 
               {/* Main Headline */}
@@ -82,7 +82,7 @@ export default function HomePage({ onOpenShowreel, onSelectProject }) {
 
               {/* Subtitle */}
               <p className="text-base sm:text-lg text-zinc-600 font-normal leading-relaxed max-w-xl mb-8">
-                Welcome to the official portfolio of <strong className="text-zinc-950 font-bold">Pankaj Regar</strong>. Commercial Director, Senior Video Editor, and Colorist shaping high-velocity commercial campaigns, music videos, narrative shorts, and branded cinema with obsessive attention to rhythm and visual poetry.
+                Welcome to the official portfolio of <strong className="text-zinc-950 font-bold">Pankaj Regar</strong>. Cinematic Video Editor and Colorist shaping high-velocity commercial campaigns, music videos, narrative shorts, and branded cinema with obsessive attention to rhythm and visual poetry.
               </p>
 
               {/* Action Buttons */}
@@ -110,11 +110,11 @@ export default function HomePage({ onOpenShowreel, onSelectProject }) {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-500">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
-                  ARRI Alexa & RED 8K Raw Pipelines
+                  High-Impact Dynamic Cutting
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
-                  DaVinci Resolve ACES 1.3
+                  Rhythm & Sound Design Sync
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />

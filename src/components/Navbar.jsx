@@ -58,7 +58,7 @@ export default function Navbar() {
                 Pankaj Regar
               </span>
               <span className="text-xs font-semibold text-zinc-500 tracking-wider uppercase">
-                Director & Film Editor
+                Cinematic Video Editor
               </span>
             </div>
           </Link>
